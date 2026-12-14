@@ -101,10 +101,14 @@ async def build(case: Scenario) -> dict:
         "id": case.id,
         "origin": case.origin,
         "synthetic": True,
+        "contract": case.contract.model_dump(mode="json", exclude={"quotes"}),
         "nodes": [n.model_dump(mode="json") for n in store.get_nodes()],
         "edges": [e.model_dump(mode="json") for e in store.get_hypotheses()],
         "events": [e.model_dump(mode="json") for e in log.replay_events()],
-        "snapshots": [project(store, log, seq) for seq in case.checkpoints],
+        "snapshots": [
+            {**project(store, log, q.sequence), "quote": q.model_dump(mode="json")}
+            for q in case.contract.quotes
+        ],
         "routes": paths,
     }
 

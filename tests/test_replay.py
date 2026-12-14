@@ -40,7 +40,7 @@ class ReplayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(project(self.store, self.log, 7)["violations"], [])
         conflict = project(self.store, self.log, 8)
         self.assertEqual(
-            conflict["violations"], [{"parent": "day", "child": "two", "points": 13}]
+            conflict["violations"], [{"parent": "base", "child": "upper", "points": 13}]
         )
         self.assertEqual(conflict["stale"], [])
         late = project(self.store, self.log, 9)
@@ -49,8 +49,8 @@ class ReplayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(late["violations"], conflict["violations"])
         corrected = project(self.store, self.log, 10)
         self.assertEqual(corrected["violations"], [])
-        self.assertEqual(corrected["latest"]["two"], 10)
-        self.assertEqual(corrected["latest"]["day"], 4)
+        self.assertEqual(corrected["latest"]["upper"], 10)
+        self.assertEqual(corrected["latest"]["base"], 4)
         self.assertEqual(corrected["stale"], [9])
         self.assertEqual(project(self.store, self.log, 8), conflict)
 
@@ -69,12 +69,12 @@ class ReplayTests(unittest.IsolatedAsyncioTestCase):
         )
         await self.log.append(changed)
         state = project(self.store, self.log, 11)
-        self.assertEqual(state["latest"]["two"], 11)
+        self.assertEqual(state["latest"]["upper"], 11)
         self.assertEqual(state["violations"], [])  # equality is valid
 
     def test_log_queries_are_inclusive_and_nonmutating(self):
         self.assertEqual(self.log.get_events(limit=0), [])
-        self.assertEqual(len(self.log.get_events(entity_id="two")), 3)
+        self.assertEqual(len(self.log.get_events(entity_id="upper")), 3)
         self.assertEqual(len(self.log.get_events(event_type="correction")), 1)
         self.assertEqual(
             self.log.get_events(
@@ -84,7 +84,7 @@ class ReplayTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(self.log.replay_events(9), self.log.get_events_in_range(9, 10))
         self.assertEqual(
-            self.log.get_correlation_chain("np-204"), self.log.replay_events()
+            self.log.get_correlation_chain("npx-close"), self.log.replay_events()
         )
         self.assertEqual(
             self.log.get_causation_chain("update-8"), self.log.replay_events(10)
@@ -123,46 +123,49 @@ class ReplayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(event.sequence_number, 0)
 
     def test_routes_are_directed_scored_and_subset_free(self):
-        index = routes(self.graph, "wind", 0, True)
-        self.assertEqual([r["minimum"] for r in index["line"]], [72, 63, 58])
-        self.assertEqual(index["line"][0]["path"], ["wind", "berth", "day", "line"])
-        self.assertNotIn("two", index)
-        self.assertEqual(self.graph.causal_chain("line"), [])
+        index = routes(self.graph, "demand", 0, True)
+        self.assertEqual([r["minimum"] for r in index["rally"]], [72, 63, 58])
         self.assertEqual(
-            [r["minimum"] for r in routes(self.graph, "wind", 0, False)["line"]], [72]
+            index["rally"][0]["path"], ["demand", "outlook", "base", "rally"]
         )
-        self.assertNotIn("line", routes(self.graph, "wind", 80, True))
-        self.assertEqual(len(routes(self.graph, "wind", 63, True)["day"]), 2)
-        self.assertEqual(len(routes(self.graph, "wind", 64, True)["day"]), 1)
+        self.assertNotIn("upper", index)
+        self.assertEqual(self.graph.causal_chain("rally"), [])
+        self.assertEqual(
+            [r["minimum"] for r in routes(self.graph, "demand", 0, False)["rally"]],
+            [72],
+        )
+        self.assertNotIn("rally", routes(self.graph, "demand", 80, True))
+        self.assertEqual(len(routes(self.graph, "demand", 63, True)["base"]), 2)
+        self.assertEqual(len(routes(self.graph, "demand", 64, True)["base"]), 1)
 
     async def test_cycle_guard_and_depth_limit(self):
         await self.store.add_hypothesis(
             Hypothesis(
                 id="reverse",
-                from_node_id="line",
-                to_node_id="wind",
+                from_node_id="rally",
+                to_node_id="demand",
                 link_type=LinkType.CAUSAL,
                 composite_strength=70,
                 rationale="Test cycle",
             )
         )
         for depth in [1, 2, 3, 5, 10]:
-            for path in self.graph.causal_chain("wind", max_depth=depth):
+            for path in self.graph.causal_chain("demand", max_depth=depth):
                 self.assertLessEqual(len(path), depth + 1)
                 self.assertEqual(len(path), len(set(k for k, _ in path)))
-        self.assertEqual(self.graph.causal_chain("wind", max_depth=0), [])
+        self.assertEqual(self.graph.causal_chain("demand", max_depth=0), [])
 
     def test_structural_queries(self):
         self.assertEqual(len(self.graph.connected_components()), 1)
         self.assertEqual(self.graph.orphan_nodes(), [])
-        self.assertEqual(self.graph.hub_nodes(1)[0][0].id, "day")
+        self.assertEqual(self.graph.hub_nodes(1)[0][0].id, "base")
         self.assertAlmostEqual(self.graph.hypothesis_density(), 8 / 42)
-        self.assertEqual(len(self.graph.shortest_path("line", "wind")), 4)
-        self.assertIsNone(self.graph.shortest_path("line", "two", [LinkType.CAUSAL]))
+        self.assertEqual(len(self.graph.shortest_path("rally", "demand")), 4)
+        self.assertIsNone(self.graph.shortest_path("rally", "upper", [LinkType.CAUSAL]))
         self.assertIsNone(self.graph.shortest_path("bad", "bad"))
-        self.assertEqual(self.graph.shortest_path("day", "day"), ["day"])
-        self.assertEqual(len(self.graph.incoming("day")), 2)
-        self.assertEqual(len(self.graph.neighbors("wind", min_strength=90)), 1)
+        self.assertEqual(self.graph.shortest_path("base", "base"), ["base"])
+        self.assertEqual(len(self.graph.incoming("base")), 2)
+        self.assertEqual(len(self.graph.neighbors("demand", min_strength=90)), 1)
 
     async def test_store_guards_and_callbacks(self):
         called = []
@@ -187,8 +190,8 @@ class ReplayTests(unittest.IsolatedAsyncioTestCase):
             await self.store.add_hypothesis(
                 Hypothesis(
                     id="bad",
-                    from_node_id="wind",
-                    to_node_id="two",
+                    from_node_id="demand",
+                    to_node_id="upper",
                     link_type="subset",
                     rationale="wrong parent",
                 )
@@ -218,3 +221,38 @@ class ReplayTests(unittest.IsolatedAsyncioTestCase):
         raw["events"][0]["correlation_id"] = "other"
         with self.assertRaises(ValidationError):
             Scenario.model_validate(raw)
+
+    def test_quotes_follow_checkpoint_boundaries(self):
+        replay = json.loads(OUTPUT.read_text())
+        self.assertNotIn("quotes", replay["contract"])
+        for point, quote in zip(
+            replay["snapshots"], CASE_DATA.contract.quotes, strict=True
+        ):
+            self.assertEqual(point["sequence"], point["quote"]["sequence"])
+            self.assertEqual(point["quote"], quote.model_dump())
+
+    def test_invalid_contracts(self):
+        for key, bad in [
+            ("signal", "absent"),
+            ("signal", "base"),
+            ("fee_cents", -1),
+            ("default_cap_cents", 124),
+            ("settlement", CASE_DATA.events[-1].timestamp),
+            ("quotes", ()),
+            ("minimum_edge_cents", 0.5),
+        ]:
+            raw = CASE_DATA.model_dump()
+            raw["contract"][key] = bad
+            with self.subTest(field=key, value=bad), self.assertRaises(ValidationError):
+                Scenario.model_validate(raw)
+        for key, bad in [
+            ("sequence", 8),
+            ("available", -1),
+            ("ask_cents", 0),
+            ("ask_cents", 100),
+            ("ask_cents", True),
+        ]:
+            raw = CASE_DATA.model_dump()
+            raw["contract"]["quotes"][0][key] = bad
+            with self.subTest(field=key, value=bad), self.assertRaises(ValidationError):
+                Scenario.model_validate(raw)

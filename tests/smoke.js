@@ -17,13 +17,37 @@ async page => {
     await page.setViewportSize({width, height: 920});
     await fits();
   }
+  await contains('#decision','Blocked');
+  await contains('#edge','Withheld');
+  await click('#inspect');
+  await contains('#cost','$0.00');
+  await click('#timeline button:first-child');
+  await contains('#decision','Watch');
+  await click('#timeline button:last-child');
+  await contains('#decision','25 YES');
+  await contains('#yes','$18.25');
+  await contains('#no','−$6.75');
+  await page.locator('#cap').press('Home');
+  await contains('#decision','Over cap');
+  await page.locator('#cap').press('ArrowRight');
+  await page.locator('#cap').press('ArrowRight');
+  await contains('#decision','1 YES');
+  await contains('#cost','$0.27');
+  await click('#resetCap');
+  await contains('#decision','25 YES');
+  for (const width of [320,390,731,851,1440]) {
+    await page.setViewportSize({width,height:900});
+    await fits();
+  }
+  await click('#timeline button:nth-child(2)');
+  await click('#inspect');
   await contains('#status','13-point');
   await contains('#page','1/2');
-  await click('#node-line');
+  await click('#node-rally');
   await contains('#page','1/3');
   await click('#previous');
   await contains('#page','3/3');
-  await contains('#trace','Missed train');
+  await contains('#trace','Fund inflows');
   await click('#next');
   await contains('#page','1/3');
   await page.selectOption('#mode','dependencies');
@@ -32,9 +56,10 @@ async page => {
   await contains('#trace','No route');
   await contains('#status','13-point');
   await click('#test');
-  await page.locator('#two').press('Home');
+  await page.locator('#upper').press('Home');
   await contains('#sim','Passes');
-  await contains('#node-two','68%');
+  await contains('#decision','Blocked');
+  await contains('#node-upper','68%');
   await click('#reset');
   await contains('#sim','13 points');
   await click('#test');
@@ -55,12 +80,12 @@ async page => {
     await fits();
   }
   await click('#rows tr:first-child button');
-  await contains('#title','48h delay');
+  await contains('#title','Close ≥ 105');
   await contains('#prob','31%');
-  await click('#node-wind');
+  await click('#node-demand');
   await contains('#trace','starting signal');
   await click('#test');
   await fits();
   assert(!errors.length,errors.join('; '));
-  return 'OK: desktop and mobile map, route controls, slider, all checkpoints, event log and filter';
+  return 'OK: paper risk, exposure, settlement, desktop and mobile map, route controls, slider, all checkpoints, event log and filter';
 }

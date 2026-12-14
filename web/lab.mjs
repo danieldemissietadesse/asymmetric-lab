@@ -1,4 +1,4 @@
-import {discrepancy, rowsAt, routeOptions, visible, routeSegments} from './trace.mjs';
+import {paperTrade, discrepancy, rowsAt, routeOptions, visible, routeSegments} from './trace.mjs';
 
 const $ = id => document.getElementById(id);
 const time = utc => utc.slice(11, 16);
@@ -9,23 +9,23 @@ const tag = (name, label) => {
   return el;
 };
 const icon = {
-  wind: '<path d="M2 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/>',
-  berth: '<path d="M12 8v13m-5-10h10M2 13q1 7 10 8 9-1 10-8m-20 0 4 2m16-2-4 2"/><circle cx="12" cy="5" r="3"/>',
-  crane: '<path d="M2 21h11M5 21V3l15 5H2l3-5M10 21V8M5 14l5-6m-5 6 5 6m8-12v6a2.5 2.5 0 1 1-2.5 2.5"/>',
-  day: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
-  two: '<path d="M3 11a9 9 0 1 1 1.5 6M3 5v6h6m3-5v6l4 2"/>',
-  rail: '<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14m-7-8v8M8 14h1m6 0h1M8 18l-3 3m11-3 3 3"/>',
-  line: '<path d="M2 21V4h4l1 8 7-5v5l8-5v14ZM6 16h1m4 0h1m4 0h1"/>',
+  demand: '<path d="M3 20h18M5 16v-3m5 3V9m5 7v-5m5 5V4"/>',
+  outlook: '<path d="m3 17 6-6 4 4 8-10M14 5h7v7"/>',
+  volume: '<path d="M3 9v6m4-9v12m5-16v20m5-15v10m4-8v6"/>',
+  base: '<path d="M3 20V4m0 16h18M7 13h13M7 17v-2m5 2V8m5 9V5"/>',
+  upper: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  flow: '<path d="M2 8h18l-4-4m4 4-4 4m6 4H4l4-4m-4 4 4 4"/>',
+  rally: '<path d="M3 18 9 9l4 3 8-8m-6 0h6v6M3 22l6-7 4 3 6-6"/>',
 };
 const captions = ['Baseline','Mismatch','Late report','Correction'];
 const guide = [
-  'At 08:06 all seven estimates have arrived. Move to the next checkpoint to see what the carrier changes.',
-  'Compare the two delay estimates. Select any signal to trace it, or open the event log to inspect its source.',
-  'Report 9 reached dispatch at 08:15. Its 07:58 observation predates the current 08:03 estimate, so the mismatch remains.',
-  'Report 10 corrects the scope of the earlier estimate. The log retains both the original and the correction.',
+  'At 08:06 the YES forecast is 24%. The ask and fee total 25¢, leaving no positive edge.',
+  'Select Close ≥ 105 to see which forecast used the wrong settlement rule. Open Risk check to inspect the block.',
+  'Report 9 arrived at 08:15. Its 07:58 observation predates the 08:03 estimate, so the mismatch remains.',
+  'The correction uses the closing price. Open Risk check and lower the maximum loss to see the position shrink.',
 ];
 let data, nodes;
-let step = 1, target = 'day', routeIndex = 0, view = 'map';
+let step = 1, target = 'base', routeIndex = 0, view = 'map';
 const snapshot = () => data.snapshots[step];
 const eventAt = sequence => data.events[sequence - 1];
 const update = id => eventAt(snapshot().latest[id]);
@@ -33,16 +33,16 @@ const estimate = id => update(id).payload.probability;
 const routes = () => routeOptions(data, target, $('mode').value, $('limit').value);
 
 function syncCheck() {
-  for (const id of ['day', 'two']) {
+  for (const id of ['base', 'upper']) {
     document.querySelector('output[for="' + id + '"]').value = $(id).value + '%';
   }
-  const gap = discrepancy(+$('day').value, +$('two').value);
+  const gap = discrepancy(+$('base').value, +$('upper').value);
   text('sim', gap ? 'Mismatch of ' + gap + (gap === 1 ? ' point.' : ' points.')
-    : 'Passes the subset check. The 48h estimate is at or below 24h.');
+    : 'Passes the subset check. The higher threshold is no more likely.');
 }
 
 function resetCheck() {
-  for (const id of ['day', 'two']) $(id).value = estimate(id);
+  for (const id of ['base', 'upper']) $(id).value = estimate(id);
   syncCheck();
 }
 
@@ -51,9 +51,37 @@ function renderAlert() {
   $('alert').classList.toggle('issue', Boolean(issue));
   text('alertIcon', issue ? '!' : '✓');
   text('status', issue ? issue.points + '-point mismatch.' : 'Estimates align.');
-  text('reason', issue ? 'The 48h delay estimate (' + estimate('two') + '%) exceeds the 24h estimate (' +
-    estimate('day') + '%).' : 'The 48h delay estimate (' + estimate('two') + '%) is within the 24h estimate (' +
-    estimate('day') + '%).');
+  text('reason', issue ? 'The ≥ 105 estimate (' + estimate('upper') + '%) exceeds the ≥ 100 estimate (' +
+    estimate('base') + '%).' : 'The ≥ 105 estimate (' + estimate('upper') + '%) is within the ≥ 100 estimate (' +
+    estimate('base') + '%).');
+}
+
+function renderTicket() {
+  const cap = +$('cap').value;
+  const t = paperTrade(data, snapshot(), cap);
+  const cash = v => (v < 0 ? '−' : '') + '$' + (Math.abs(v) / 100).toFixed(2);
+  const cents = v => (v > 0 ? '+' : '') + v + '¢';
+  text('quote', t.ask + '¢ × ' + t.available);
+  text('forecast', t.forecast + '%');
+  text('edge', t.edge == null ? 'Withheld' : cents(t.edge));
+  text('decision', t.quantity ? t.quantity + ' YES' : t.status);
+  $('decision').dataset.state = t.status;
+  text('capAmount', cash(cap));
+  $('cap').setAttribute('aria-valuetext', cash(cap));
+  text('cost', cash(t.cost));
+  text('yes', cash(t.yes));
+  text('no', cash(t.no));
+  const affordable = Math.floor(cap / t.price);
+  const detail = {
+    Blocked: 'The forecasts conflict. The system withholds the edge and models zero exposure. Select Correction to replay the revised inputs.',
+    Watch: 'The forecast payout falls short of the required 3¢ net edge.',
+    'No liquidity': 'There are no contracts available at this ask.',
+    'Over cap': 'The loss cap cannot cover even one contract with its fee.',
+    'Paper only': 'The cap covers ' + affordable + (affordable === 1 ? ' contract.' : ' contracts.') +
+      ' The quote offers ' + t.available + ' at this price.'
+  };
+  const math = t.edge == null ? '' : t.forecast + '¢ expected payout − ' + t.ask + '¢ ask − ' + t.fee + '¢ fee = ' + cents(t.edge) + '. ';
+  text('decisionNote', math + detail[t.status]);
 }
 
 function renderLog() {
@@ -104,7 +132,7 @@ function detail(path) {
     return;
   }
   if (selected.parent_node_id) {
-    body.append(tag('p', 'The route ends at the 24h estimate. The 48h link only checks consistency.'));
+    body.append(tag('p', 'The route ends at the ≥ 100 forecast. The ≥ 105 link tests consistency only.'));
   }
   if (!path.length) {
     body.append(tag('p', 'No route passes these filters. Lower the minimum score or include timing links.'));
@@ -125,7 +153,7 @@ function renderMap() {
     const button = $('node-' + node.id);
     button.querySelector('strong').textContent = estimate(node.id) + '%';
     button.classList.toggle('route', path.includes(node.id));
-    button.classList.toggle('flag', Boolean(snapshot().violations.length && node.id === 'two'));
+    button.classList.toggle('flag', Boolean(snapshot().violations.length && node.id === 'upper'));
     button.setAttribute('aria-pressed', String(node.id === target));
   }
   detail(path);
@@ -192,6 +220,7 @@ function checkpoint(index) {
   text('guide', guide[step]);
   resetCheck();
   renderAlert();
+  renderTicket();
   setView(view);
 }
 
@@ -236,13 +265,25 @@ function initialize() {
       renderMap();
     }
   });
+  $('cap').value = data.contract.default_cap_cents;
+  $('cap').addEventListener('input', renderTicket);
+  $('resetCap').addEventListener('click', () => {
+    $('cap').value = data.contract.default_cap_cents;
+    renderTicket();
+  });
+  $('inspect').addEventListener('click', () => {
+    const open = $('ticket').hidden;
+    $('ticket').hidden = !open;
+    $('inspect').setAttribute('aria-expanded', String(open));
+    $('inspect').querySelector('span').textContent = open ? '−' : '+';
+  });
   $('test').addEventListener('click', () => {
     const open = $('sandbox').hidden;
     $('sandbox').hidden = !open;
     $('test').setAttribute('aria-expanded', String(open));
     $('test').querySelector('span').textContent = open ? '−' : '+';
   });
-  for (const id of ['day','two']) $(id).addEventListener('input', syncCheck);
+  for (const id of ['base','upper']) $(id).addEventListener('input', syncCheck);
   $('reset').addEventListener('click', resetCheck);
   $('filter').addEventListener('change', renderLog);
   $('mapBtn').addEventListener('click', () => setView('map'));

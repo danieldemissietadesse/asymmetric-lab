@@ -1,60 +1,67 @@
 {
-  "id": "np-204",
-  "origin": "wind",
+  "id": "npx-close",
+  "origin": "demand",
   "synthetic": true,
+  "contract": {
+    "signal": "upper",
+    "settlement": "2026-06-18T20:00:00Z",
+    "fee_cents": 1,
+    "minimum_edge_cents": 3,
+    "default_cap_cents": 1000
+  },
   "nodes": [
     {
-      "id": "wind",
-      "title": "High winds",
-      "description": "Gusts exceed 50 km/h during the unloading window.",
+      "id": "demand",
+      "title": "Demand rises",
+      "description": "New orders at North Pier manufacturers grow at least 2% this quarter.",
       "parent_node_id": null,
       "column": 0,
       "row": 1
     },
     {
-      "id": "berth",
-      "title": "Berth delay",
-      "description": "The vessel reaches its berth at least two hours late.",
+      "id": "outlook",
+      "title": "Outlook up",
+      "description": "A majority of index members raise their sales outlook this quarter.",
       "parent_node_id": null,
       "column": 1,
       "row": 0
     },
     {
-      "id": "crane",
-      "title": "Crane stop",
-      "description": "The terminal pauses lifting for at least 30 minutes.",
+      "id": "volume",
+      "title": "High volume",
+      "description": "Trading volume in the first hour exceeds the five-day average.",
       "parent_node_id": null,
       "column": 1,
       "row": 2
     },
     {
-      "id": "day",
-      "title": "24h delay",
-      "description": "Shipment NP-204 reaches the plant at least 24 hours after its promised arrival.",
+      "id": "base",
+      "title": "Close ≥ 100",
+      "description": "The fictional North Pier Index closes at 100 points or higher at 20:00 UTC.",
       "parent_node_id": null,
       "column": 2,
       "row": 0
     },
     {
-      "id": "rail",
-      "title": "Missed train",
-      "description": "The shipment misses the final train from the terminal today.",
+      "id": "flow",
+      "title": "Fund inflows",
+      "description": "Sector funds receive more deposits than withdrawals today.",
       "parent_node_id": null,
       "column": 2,
       "row": 2
     },
     {
-      "id": "two",
-      "title": "48h delay",
-      "description": "The same shipment arrives at least 48 hours late. Every such delay also counts as a 24-hour delay.",
-      "parent_node_id": "day",
+      "id": "upper",
+      "title": "Close ≥ 105",
+      "description": "The same index closes at or above 105 today. Every such close is also at least 100.",
+      "parent_node_id": "base",
       "column": 3,
       "row": 0
     },
     {
-      "id": "line",
-      "title": "Line stoppage",
-      "description": "The plant runs out of motor housings before NP-204 arrives.",
+      "id": "rally",
+      "title": "Broad rally",
+      "description": "At least two-thirds of North Pier stocks finish above their previous close.",
       "parent_node_id": null,
       "column": 3,
       "row": 2
@@ -62,67 +69,67 @@
   ],
   "edges": [
     {
-      "id": "wind-berth",
-      "from_node_id": "wind",
-      "to_node_id": "berth",
+      "id": "demand-outlook",
+      "from_node_id": "demand",
+      "to_node_id": "outlook",
       "link_type": "dependency",
-      "rationale": "A tug may postpone docking until gusts ease.",
+      "rationale": "More orders could lift revenue guidance.",
       "composite_strength": 92
     },
     {
-      "id": "wind-crane",
-      "from_node_id": "wind",
-      "to_node_id": "crane",
+      "id": "demand-volume",
+      "from_node_id": "demand",
+      "to_node_id": "volume",
       "link_type": "dependency",
-      "rationale": "A gust can push crane operation past its wind limit.",
+      "rationale": "An unexpected demand report could prompt more trading.",
       "composite_strength": 77
     },
     {
-      "id": "berth-day",
-      "from_node_id": "berth",
-      "to_node_id": "day",
+      "id": "outlook-base",
+      "from_node_id": "outlook",
+      "to_node_id": "base",
       "link_type": "dependency",
-      "rationale": "A late berth can push unloading past the last delivery slot.",
+      "rationale": "Stronger guidance could support the index at the close.",
       "composite_strength": 86
     },
     {
-      "id": "crane-day",
-      "from_node_id": "crane",
-      "to_node_id": "day",
+      "id": "volume-base",
+      "from_node_id": "volume",
+      "to_node_id": "base",
       "link_type": "timing",
-      "rationale": "Lift interruptions appear before late handoffs in this scenario.",
+      "rationale": "In this scenario, heavy turnover precedes a stronger close.",
       "composite_strength": 63
     },
     {
-      "id": "crane-rail",
-      "from_node_id": "crane",
-      "to_node_id": "rail",
+      "id": "volume-flow",
+      "from_node_id": "volume",
+      "to_node_id": "flow",
       "link_type": "dependency",
-      "rationale": "The train can leave before the containers reach the siding.",
+      "rationale": "Greater activity may attract sector funds.",
       "composite_strength": 75
     },
     {
-      "id": "day-two",
-      "from_node_id": "day",
-      "to_node_id": "two",
+      "id": "base-upper",
+      "from_node_id": "base",
+      "to_node_id": "upper",
       "link_type": "subset",
-      "rationale": "A 48-hour delay is a subset of a 24-hour delay for the same shipment and deadline.",
+      "rationale": "Any close at or above 105 also clears 100 at the same settlement.",
       "composite_strength": null
     },
     {
-      "id": "day-line",
-      "from_node_id": "day",
-      "to_node_id": "line",
+      "id": "base-rally",
+      "from_node_id": "base",
+      "to_node_id": "rally",
       "link_type": "dependency",
-      "rationale": "A day of delay can consume the assembly line’s stock buffer.",
+      "rationale": "An index gain could draw buyers into smaller constituents.",
       "composite_strength": 72
     },
     {
-      "id": "rail-line",
-      "from_node_id": "rail",
-      "to_node_id": "line",
+      "id": "flow-rally",
+      "from_node_id": "flow",
+      "to_node_id": "rally",
       "link_type": "timing",
-      "rationale": "A missed train can give early warning of a parts shortage.",
+      "rationale": "Fund flows may precede gains across the sector.",
       "composite_strength": 58
     }
   ],
@@ -132,585 +139,605 @@
       "sequence_number": 1,
       "timestamp": "2026-06-18T08:00:00Z",
       "event_type": "estimate",
-      "entity_id": "wind",
+      "entity_id": "demand",
       "payload": {
         "observed_at": "2026-06-18T08:00:00Z",
         "probability": 72,
-        "source": "Weather desk",
-        "note": "A gust front is approaching the outer channel."
+        "source": "Industry survey",
+        "note": "Three suppliers report larger orders this month."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-2",
       "sequence_number": 2,
       "timestamp": "2026-06-18T08:01:00Z",
       "event_type": "estimate",
-      "entity_id": "berth",
+      "entity_id": "outlook",
       "payload": {
         "observed_at": "2026-06-18T08:01:00Z",
         "probability": 64,
-        "source": "Dock planner",
-        "note": "Only one sheltered berth is available."
+        "source": "Earnings desk",
+        "note": "Two of five companies have lifted sales guidance."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-3",
       "sequence_number": 3,
       "timestamp": "2026-06-18T08:02:00Z",
       "event_type": "estimate",
-      "entity_id": "crane",
+      "entity_id": "volume",
       "payload": {
         "observed_at": "2026-06-18T08:02:00Z",
         "probability": 42,
-        "source": "Lift supervisor",
-        "note": "The exposed crane may reach its wind limit."
+        "source": "Volume model",
+        "note": "Early indications show more activity than yesterday."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-4",
       "sequence_number": 4,
       "timestamp": "2026-06-18T08:03:00Z",
       "event_type": "estimate",
-      "entity_id": "day",
+      "entity_id": "base",
       "payload": {
         "observed_at": "2026-06-18T08:03:00Z",
         "probability": 55,
-        "source": "Dispatch desk",
-        "note": "A backup truck is available for the evening handoff."
+        "source": "Index model",
+        "note": "Opening indications cluster near 100. The model uses today’s close."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-5",
       "sequence_number": 5,
       "timestamp": "2026-06-18T08:04:00Z",
       "event_type": "estimate",
-      "entity_id": "rail",
+      "entity_id": "flow",
       "payload": {
         "observed_at": "2026-06-18T08:04:00Z",
         "probability": 44,
-        "source": "Rail planner",
-        "note": "The cut-off for loading is approaching."
+        "source": "Flow desk",
+        "note": "Preliminary subscriptions remain below the weekly average."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-6",
       "sequence_number": 6,
       "timestamp": "2026-06-18T08:05:00Z",
       "event_type": "estimate",
-      "entity_id": "two",
+      "entity_id": "upper",
       "payload": {
         "observed_at": "2026-06-18T08:05:00Z",
         "probability": 24,
-        "source": "Carrier desk",
-        "note": "The next departure still has a reserved slot."
+        "source": "Threshold model",
+        "note": "The first estimate covers a single close at 20:00 UTC."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-7",
       "sequence_number": 7,
       "timestamp": "2026-06-18T08:06:00Z",
       "event_type": "estimate",
-      "entity_id": "line",
+      "entity_id": "rally",
       "payload": {
         "observed_at": "2026-06-18T08:06:00Z",
         "probability": 32,
-        "source": "Plant scheduler",
-        "note": "The line has one day of safety stock."
+        "source": "Breadth model",
+        "note": "The largest stocks account for most early gains."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-8",
       "sequence_number": 8,
       "timestamp": "2026-06-18T08:12:00Z",
       "event_type": "estimate",
-      "entity_id": "two",
+      "entity_id": "upper",
       "payload": {
         "observed_at": "2026-06-18T08:12:00Z",
         "probability": 68,
-        "source": "Carrier desk",
-        "note": "A revised estimate includes bookings for a second vessel. Check its scope."
+        "source": "Threshold model",
+        "note": "This revision counts any intraday touch of 105. The contract settles only at the close."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-9",
       "sequence_number": 9,
       "timestamp": "2026-06-18T08:15:00Z",
       "event_type": "estimate",
-      "entity_id": "day",
+      "entity_id": "base",
       "payload": {
         "observed_at": "2026-06-18T07:58:00Z",
         "probability": 74,
-        "source": "Dispatch desk",
-        "note": "An older estimate arrives after a radio outage. It predates the backup truck."
+        "source": "Index model",
+        "note": "A buffered update arrives late. Its 07:58 inputs predate the 08:03 estimate."
       },
       "causation_id": null,
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     },
     {
       "id": "update-10",
       "sequence_number": 10,
       "timestamp": "2026-06-18T08:20:00Z",
       "event_type": "correction",
-      "entity_id": "two",
+      "entity_id": "upper",
       "payload": {
         "observed_at": "2026-06-18T08:20:00Z",
         "probability": 31,
-        "source": "Carrier desk",
-        "note": "A corrected estimate covers only NP-204 and its original deadline."
+        "source": "Threshold model",
+        "note": "The corrected estimate covers only today’s 20:00 UTC close. Intraday touches are excluded."
       },
       "causation_id": "update-8",
-      "correlation_id": "np-204"
+      "correlation_id": "npx-close"
     }
   ],
   "snapshots": [
     {
       "sequence": 7,
       "latest": {
-        "wind": 1,
-        "berth": 2,
-        "crane": 3,
-        "day": 4,
-        "rail": 5,
-        "two": 6,
-        "line": 7
+        "demand": 1,
+        "outlook": 2,
+        "volume": 3,
+        "base": 4,
+        "flow": 5,
+        "upper": 6,
+        "rally": 7
       },
       "stale": [],
-      "violations": []
+      "violations": [],
+      "quote": {
+        "sequence": 7,
+        "ask_cents": 24,
+        "available": 18
+      }
     },
     {
       "sequence": 8,
       "latest": {
-        "wind": 1,
-        "berth": 2,
-        "crane": 3,
-        "day": 4,
-        "rail": 5,
-        "two": 8,
-        "line": 7
+        "demand": 1,
+        "outlook": 2,
+        "volume": 3,
+        "base": 4,
+        "flow": 5,
+        "upper": 8,
+        "rally": 7
       },
       "stale": [],
       "violations": [
         {
-          "parent": "day",
-          "child": "two",
+          "parent": "base",
+          "child": "upper",
           "points": 13
         }
-      ]
+      ],
+      "quote": {
+        "sequence": 8,
+        "ask_cents": 30,
+        "available": 12
+      }
     },
     {
       "sequence": 9,
       "latest": {
-        "wind": 1,
-        "berth": 2,
-        "crane": 3,
-        "day": 4,
-        "rail": 5,
-        "two": 8,
-        "line": 7
+        "demand": 1,
+        "outlook": 2,
+        "volume": 3,
+        "base": 4,
+        "flow": 5,
+        "upper": 8,
+        "rally": 7
       },
       "stale": [
         9
       ],
       "violations": [
         {
-          "parent": "day",
-          "child": "two",
+          "parent": "base",
+          "child": "upper",
           "points": 13
         }
-      ]
+      ],
+      "quote": {
+        "sequence": 9,
+        "ask_cents": 29,
+        "available": 20
+      }
     },
     {
       "sequence": 10,
       "latest": {
-        "wind": 1,
-        "berth": 2,
-        "crane": 3,
-        "day": 4,
-        "rail": 5,
-        "two": 10,
-        "line": 7
+        "demand": 1,
+        "outlook": 2,
+        "volume": 3,
+        "base": 4,
+        "flow": 5,
+        "upper": 10,
+        "rally": 7
       },
       "stale": [
         9
       ],
-      "violations": []
+      "violations": [],
+      "quote": {
+        "sequence": 10,
+        "ask_cents": 26,
+        "available": 25
+      }
     }
   ],
   "routes": {
     "all": {
       "0": {
-        "berth": [
+        "base": [
           {
             "path": [
-              "wind",
-              "berth"
-            ],
-            "minimum": 92
-          }
-        ],
-        "crane": [
-          {
-            "path": [
-              "wind",
-              "crane"
-            ],
-            "minimum": 77
-          }
-        ],
-        "day": [
-          {
-            "path": [
-              "wind",
-              "berth",
-              "day"
+              "demand",
+              "outlook",
+              "base"
             ],
             "minimum": 86
           },
           {
             "path": [
-              "wind",
-              "crane",
-              "day"
+              "demand",
+              "volume",
+              "base"
             ],
             "minimum": 63
           }
         ],
-        "line": [
+        "demand": [
           {
             "path": [
-              "wind",
-              "berth",
-              "day",
-              "line"
+              "demand"
+            ],
+            "minimum": 100
+          }
+        ],
+        "flow": [
+          {
+            "path": [
+              "demand",
+              "volume",
+              "flow"
+            ],
+            "minimum": 75
+          }
+        ],
+        "outlook": [
+          {
+            "path": [
+              "demand",
+              "outlook"
+            ],
+            "minimum": 92
+          }
+        ],
+        "rally": [
+          {
+            "path": [
+              "demand",
+              "outlook",
+              "base",
+              "rally"
             ],
             "minimum": 72
           },
           {
             "path": [
-              "wind",
-              "crane",
-              "day",
-              "line"
+              "demand",
+              "volume",
+              "base",
+              "rally"
             ],
             "minimum": 63
           },
           {
             "path": [
-              "wind",
-              "crane",
-              "rail",
-              "line"
+              "demand",
+              "volume",
+              "flow",
+              "rally"
             ],
             "minimum": 58
           }
         ],
-        "rail": [
+        "volume": [
           {
             "path": [
-              "wind",
-              "crane",
-              "rail"
+              "demand",
+              "volume"
             ],
-            "minimum": 75
-          }
-        ],
-        "wind": [
-          {
-            "path": [
-              "wind"
-            ],
-            "minimum": 100
+            "minimum": 77
           }
         ]
       },
       "65": {
-        "berth": [
+        "base": [
           {
             "path": [
-              "wind",
-              "berth"
-            ],
-            "minimum": 92
-          }
-        ],
-        "crane": [
-          {
-            "path": [
-              "wind",
-              "crane"
-            ],
-            "minimum": 77
-          }
-        ],
-        "day": [
-          {
-            "path": [
-              "wind",
-              "berth",
-              "day"
+              "demand",
+              "outlook",
+              "base"
             ],
             "minimum": 86
           }
         ],
-        "line": [
+        "demand": [
           {
             "path": [
-              "wind",
-              "berth",
-              "day",
-              "line"
+              "demand"
             ],
-            "minimum": 72
+            "minimum": 100
           }
         ],
-        "rail": [
+        "flow": [
           {
             "path": [
-              "wind",
-              "crane",
-              "rail"
+              "demand",
+              "volume",
+              "flow"
             ],
             "minimum": 75
           }
         ],
-        "wind": [
+        "outlook": [
           {
             "path": [
-              "wind"
+              "demand",
+              "outlook"
             ],
-            "minimum": 100
+            "minimum": 92
+          }
+        ],
+        "rally": [
+          {
+            "path": [
+              "demand",
+              "outlook",
+              "base",
+              "rally"
+            ],
+            "minimum": 72
+          }
+        ],
+        "volume": [
+          {
+            "path": [
+              "demand",
+              "volume"
+            ],
+            "minimum": 77
           }
         ]
       },
       "80": {
-        "berth": [
+        "base": [
           {
             "path": [
-              "wind",
-              "berth"
-            ],
-            "minimum": 92
-          }
-        ],
-        "day": [
-          {
-            "path": [
-              "wind",
-              "berth",
-              "day"
+              "demand",
+              "outlook",
+              "base"
             ],
             "minimum": 86
           }
         ],
-        "wind": [
+        "demand": [
           {
             "path": [
-              "wind"
+              "demand"
             ],
             "minimum": 100
+          }
+        ],
+        "outlook": [
+          {
+            "path": [
+              "demand",
+              "outlook"
+            ],
+            "minimum": 92
           }
         ]
       },
       "90": {
-        "berth": [
+        "demand": [
           {
             "path": [
-              "wind",
-              "berth"
-            ],
-            "minimum": 92
-          }
-        ],
-        "wind": [
-          {
-            "path": [
-              "wind"
+              "demand"
             ],
             "minimum": 100
+          }
+        ],
+        "outlook": [
+          {
+            "path": [
+              "demand",
+              "outlook"
+            ],
+            "minimum": 92
           }
         ]
       }
     },
     "dependencies": {
       "0": {
-        "berth": [
+        "base": [
           {
             "path": [
-              "wind",
-              "berth"
-            ],
-            "minimum": 92
-          }
-        ],
-        "crane": [
-          {
-            "path": [
-              "wind",
-              "crane"
-            ],
-            "minimum": 77
-          }
-        ],
-        "day": [
-          {
-            "path": [
-              "wind",
-              "berth",
-              "day"
+              "demand",
+              "outlook",
+              "base"
             ],
             "minimum": 86
           }
         ],
-        "line": [
+        "demand": [
           {
             "path": [
-              "wind",
-              "berth",
-              "day",
-              "line"
+              "demand"
             ],
-            "minimum": 72
+            "minimum": 100
           }
         ],
-        "rail": [
+        "flow": [
           {
             "path": [
-              "wind",
-              "crane",
-              "rail"
+              "demand",
+              "volume",
+              "flow"
             ],
             "minimum": 75
           }
         ],
-        "wind": [
+        "outlook": [
           {
             "path": [
-              "wind"
+              "demand",
+              "outlook"
             ],
-            "minimum": 100
+            "minimum": 92
+          }
+        ],
+        "rally": [
+          {
+            "path": [
+              "demand",
+              "outlook",
+              "base",
+              "rally"
+            ],
+            "minimum": 72
+          }
+        ],
+        "volume": [
+          {
+            "path": [
+              "demand",
+              "volume"
+            ],
+            "minimum": 77
           }
         ]
       },
       "65": {
-        "berth": [
+        "base": [
           {
             "path": [
-              "wind",
-              "berth"
-            ],
-            "minimum": 92
-          }
-        ],
-        "crane": [
-          {
-            "path": [
-              "wind",
-              "crane"
-            ],
-            "minimum": 77
-          }
-        ],
-        "day": [
-          {
-            "path": [
-              "wind",
-              "berth",
-              "day"
+              "demand",
+              "outlook",
+              "base"
             ],
             "minimum": 86
           }
         ],
-        "line": [
+        "demand": [
           {
             "path": [
-              "wind",
-              "berth",
-              "day",
-              "line"
+              "demand"
             ],
-            "minimum": 72
+            "minimum": 100
           }
         ],
-        "rail": [
+        "flow": [
           {
             "path": [
-              "wind",
-              "crane",
-              "rail"
+              "demand",
+              "volume",
+              "flow"
             ],
             "minimum": 75
           }
         ],
-        "wind": [
+        "outlook": [
           {
             "path": [
-              "wind"
+              "demand",
+              "outlook"
             ],
-            "minimum": 100
+            "minimum": 92
+          }
+        ],
+        "rally": [
+          {
+            "path": [
+              "demand",
+              "outlook",
+              "base",
+              "rally"
+            ],
+            "minimum": 72
+          }
+        ],
+        "volume": [
+          {
+            "path": [
+              "demand",
+              "volume"
+            ],
+            "minimum": 77
           }
         ]
       },
       "80": {
-        "berth": [
+        "base": [
           {
             "path": [
-              "wind",
-              "berth"
-            ],
-            "minimum": 92
-          }
-        ],
-        "day": [
-          {
-            "path": [
-              "wind",
-              "berth",
-              "day"
+              "demand",
+              "outlook",
+              "base"
             ],
             "minimum": 86
           }
         ],
-        "wind": [
+        "demand": [
           {
             "path": [
-              "wind"
+              "demand"
             ],
             "minimum": 100
+          }
+        ],
+        "outlook": [
+          {
+            "path": [
+              "demand",
+              "outlook"
+            ],
+            "minimum": 92
           }
         ]
       },
       "90": {
-        "berth": [
+        "demand": [
           {
             "path": [
-              "wind",
-              "berth"
-            ],
-            "minimum": 92
-          }
-        ],
-        "wind": [
-          {
-            "path": [
-              "wind"
+              "demand"
             ],
             "minimum": 100
+          }
+        ],
+        "outlook": [
+          {
+            "path": [
+              "demand",
+              "outlook"
+            ],
+            "minimum": 92
           }
         ]
       }

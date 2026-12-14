@@ -29,3 +29,31 @@ export function routeSegments(data, path) {
   return path.slice(1).map((target, i) =>
     data.edges.find(e => e.from_node_id === path[i] && e.to_node_id === target));
 }
+
+// Replay one hypothetical YES position, independently at each receipt boundary.
+// All amounts are integer cents. A YES contract pays 100 cents on settlement.
+export function paperTrade(data, snapshot, cap = data.contract.default_cap_cents) {
+  const {signal, fee_cents: fee, minimum_edge_cents: minimum} = data.contract;
+  const {ask_cents: ask, available, sequence} = snapshot.quote;
+  if (!data.synthetic || sequence !== snapshot.sequence) throw Error('Invalid quote boundary');
+  if (![cap, ask, available, fee, minimum].every(Number.isSafeInteger) ||
+      cap < 0 || cap > 2500 || ask < 1 || ask > 99 || available < 0 ||
+      fee < 0 || fee > 99 || minimum < 0 || minimum > 100) throw RangeError('Invalid paper terms');
+  const read = id => {
+    const seq = snapshot.latest[id], row = data.events[seq - 1];
+    if (!row || row.entity_id !== id || seq > sequence || snapshot.stale.includes(seq)) {
+      throw Error('Invalid forecast boundary');
+    }
+    return row.payload.probability;
+  };
+  const forecast = read(signal);
+  const base = read(data.nodes.find(n => n.id === signal).parent_node_id);
+  const conflict = discrepancy(base, forecast) > 0 || snapshot.violations.length > 0;
+  const price = ask + fee;
+  const edge = conflict ? null : forecast - price;
+  const status = conflict ? 'Blocked' : edge < minimum ? 'Watch'
+    : !available ? 'No liquidity' : price > cap ? 'Over cap' : 'Paper only';
+  const quantity = status === 'Paper only' ? Math.min(available, Math.floor(cap / price)) : 0;
+  return {forecast, ask, fee, price, edge, status, available, quantity, cost: quantity * price,
+    yes: quantity * (100 - price), no: quantity ? -quantity * price : 0};
+}

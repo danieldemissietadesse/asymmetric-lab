@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Trace a shipping delay through a fictional port, find conflicting estimates and replay each update. An interactive Asymmetric engineering case.">
-  <title>North Pier delay map · Asymmetric</title>
+  <meta name="description" content="Replay a synthetic event market. Follow the signals behind a forecast, check the quote and inspect how the trading system limits paper exposure.">
+  <title>Trading replay · Asymmetric</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath fill='%23163dd6' d='M0 27L14 2h4L10 27zM14 27l6-19 10 19z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./lab.mjs"></script>
@@ -22,16 +22,39 @@
 <main class="wrap">
   <div class="intro">
     <div>
-      <p class="eyebrow">Synthetic case &nbsp; / &nbsp; Shipment NP-204</p>
-      <h1>North Pier delay map</h1>
-      <p class="lead">Trace a wind warning through a shipment of motor housings. Which estimates can’t both be right?</p>
+      <p class="eyebrow">Trading system &nbsp; / &nbsp; Paper simulation</p>
+      <h1>Trading replay</h1>
+      <p class="lead">Will the North Pier Index close at 105 or higher? See why a conflicting forecast blocks a paper trade.</p>
     </div>
-    <div class="stamp"><span>18 JUN 2026</span><span class="small">Fictional port · UTC</span></div>
+    <div class="stamp"><span>18 JUN 2026</span><span class="small">Synthetic market · UTC</span></div>
   </div>
   <noscript>This simulation needs JavaScript. <a href="./case.json">Read the full replay as JSON.</a></noscript>
   <div id="loading" role="status">Loading case…</div>
   <div id="app" hidden>
     <div id="timeline" role="group" aria-label="Replay to checkpoint"></div>
+    <section class="panel market" aria-label="Simulated trading decision">
+      <div class="ticker">
+        <div><span>YES contract</span><strong>NPX ≥ 105</strong></div>
+        <div><span>Ask × size</span><strong id="quote"></strong></div>
+        <div><span>Forecast</span><strong id="forecast"></strong></div>
+        <div><span>Net edge</span><strong id="edge"></strong></div>
+        <div><span>Paper position</span><strong id="decision" role="status"></strong></div>
+        <button id="inspect" aria-expanded="false" aria-controls="ticket">Risk check <span>+</span></button>
+      </div>
+      <div id="ticket" hidden>
+        <div><h3>Simulated position</h3><p id="decisionNote"></p></div>
+        <div>
+          <label for="cap">Maximum loss <output for="cap" id="capAmount"></output></label>
+          <input type="range" id="cap" min="0" max="2500" step="25">
+          <button id="resetCap">Reset cap</button>
+        </div>
+        <dl aria-live="polite">
+          <div><dt>Cost with fees</dt><dd id="cost"></dd></div>
+          <div><dt>Profit if YES</dt><dd id="yes"></dd></div>
+          <div><dt>Loss if NO</dt><dd id="no"></dd></div>
+        </dl>
+      </div>
+    </section>
     <section class="panel" aria-label="Evidence explorer">
       <div class="toolbar">
         <div class="views" role="group" aria-label="View">
@@ -65,10 +88,10 @@
         <button id="test" aria-expanded="false" aria-controls="sandbox">Test estimates <span>+</span></button>
       </div>
       <div id="sandbox" hidden>
-        <div><strong>What if these estimates changed?</strong><p>Only this check changes. The map and event log keep their recorded values.</p></div>
+        <div><strong>What if the forecasts changed?</strong><p>Try a pair of closing thresholds. The quote, paper trade and log stay on the recorded case.</p></div>
         <div class="sliders">
-          <label for="day">24h</label><input id="day" type="range" min="0" max="100"><output for="day"></output>
-          <label for="two">48h</label><input id="two" type="range" min="0" max="100"><output for="two"></output>
+          <label for="base">≥ 100</label><input id="base" type="range" min="0" max="100"><output for="base"></output>
+          <label for="upper">≥ 105</label><input id="upper" type="range" min="0" max="100"><output for="upper"></output>
         </div>
         <div><p id="sim" role="status"></p><button id="reset">Reset to checkpoint</button></div>
       </div>
@@ -88,7 +111,7 @@
             <p id="note"></p>
           </div>
           <div class="tracehead">
-            <h3>Route from high winds</h3>
+            <h3>Route from demand</h3>
             <div id="pager">
               <button id="previous" aria-label="Previous route">‹</button><span id="page"></span>
               <button id="next" aria-label="Next route">›</button>
@@ -110,16 +133,16 @@
   </div>
   <section id="method">
     <p class="eyebrow">Reading the evidence</p>
-    <h2>What does the map check?</h2>
+    <h2>How the trading check works</h2>
     <div class="cols">
-      <div><h3>One shipment, one deadline</h3><p>A shipment that’s at least 48 hours late is also at least 24 hours late. The longer delay can never be more likely for the same shipment, deadline and information. A mismatch calls for checking the sources.</p></div>
-      <div><h3>Arrival order can mislead</h3><p>Open the event log to compare when a report was observed and received. Older observations stay visible even if they arrive too late to replace the current estimate. A correction adds a new record.</p></div>
-      <div><h3>Routes are hypotheses</h3><p>The map follows dependencies and optional timing links. Each route ranks by its lowest link score. These scores are illustrative, on a 0–100 scale. Subset checks stay active across filters and never propagate a forecast.</p></div>
+      <div><h3>One close, two thresholds</h3><p>A close at 105 also clears 100. If the higher threshold gets a higher probability, the system blocks the trade. Check the source in the event log. A price touched during the day can differ from the closing price.</p></div>
+      <div><h3>Price, fees and risk</h3><p>YES pays $1 if NPX closes at 105 or higher, otherwise $0. The model subtracts the ask and a 1¢ fee from its estimated payout. It requires at least 3¢ of net edge. Available contracts and the loss cap limit the paper size.</p></div>
+      <div><h3>Routes are hypotheses</h3><p>Each route ranks by its weakest link. Scores from 0 to 100 illustrate assumptions and cannot prove causality. Filters leave the consistency check active. Late observations stay in the log without replacing newer estimates.</p></div>
     </div>
   </section>
 </main>
 <footer class="wrap">
-  <p>All names, events, links and estimates in the case are fictional.</p>
+  <p>Fictional quotes and forecasts. Each checkpoint stands alone. No account, orders or real returns.</p>
   <a href="https://danieldemissie.com/">Daniel Demissie ↗</a>
 </footer>
 </body>

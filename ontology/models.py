@@ -1,4 +1,4 @@
-"""Asymmetric record types specialized for a single, synthetic logistics case."""
+"""Asymmetric record types specialized for a single, synthetic event-contract replay."""
 
 from __future__ import annotations
 
@@ -77,7 +77,23 @@ class DomainEvent(Record):
         return self
 
 
+class Quote(Record):
+    sequence: int = Field(strict=True, gt=0)
+    ask_cents: int = Field(strict=True, ge=1, le=99)
+    available: int = Field(strict=True, ge=0, le=10000)
+
+
+class PaperContract(Record):
+    signal: ID
+    settlement: AwareDatetime
+    fee_cents: int = Field(strict=True, ge=0, le=99)
+    minimum_edge_cents: Percent
+    default_cap_cents: int = Field(strict=True, ge=0, le=2500, multiple_of=25)
+    quotes: tuple[Quote, ...]
+
+
 class Scenario(Record):
+    contract: PaperContract
     id: ID
     origin: ID
     nodes: tuple[SignalNode, ...]
@@ -102,4 +118,10 @@ class Scenario(Record):
             raise ValueError("Checkpoints must increase strictly")
         if self.checkpoints[0] < 1 or self.checkpoints[-1] != len(self.events):
             raise ValueError("Checkpoints must cover the complete log")
+        if tuple(q.sequence for q in self.contract.quotes) != self.checkpoints:
+            raise ValueError("Require one contemporaneous quote per checkpoint")
+        if self.contract.signal not in {n.id for n in self.nodes if n.parent_node_id}:
+            raise ValueError("The contract must reference a nested signal")
+        if any(event.timestamp >= self.contract.settlement for event in self.events):
+            raise ValueError("Replay must end before settlement")
         return self
