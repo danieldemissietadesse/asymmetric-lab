@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trace a shipping delay through a fictional port, find conflicting estimates and replay each update. An interactive Asymmetric engineering case.">
+  <title>North Pier delay map · Asymmetric</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath fill='%23163dd6' d='M0 27L14 2h4L10 27zM14 27l6-19 10 19z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./lab.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a href="./" class="brand"><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M0 27L14 2h4L10 27zM14 27l6-19 10 19z"/></svg>Asymmetric</a>
+    <nav aria-label="Project links">
+      <a href="#method">Method</a>
+      <a href="https://github.com/danieldemissietadesse/asymmetric-lab">Source <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">Synthetic case &nbsp; / &nbsp; Shipment NP-204</p>
+      <h1>North Pier delay map</h1>
+      <p class="lead">Trace a wind warning through a shipment of motor housings. Which estimates can’t both be right?</p>
+    </div>
+    <div class="stamp"><span>18 JUN 2026</span><span class="small">Fictional port · UTC</span></div>
+  </div>
+  <noscript>This simulation needs JavaScript. <a href="./case.json">Read the full replay as JSON.</a></noscript>
+  <div id="loading" role="status">Loading case…</div>
+  <div id="app" hidden>
+    <div id="timeline" role="group" aria-label="Replay to checkpoint"></div>
+    <section class="panel" aria-label="Evidence explorer">
+      <div class="toolbar">
+        <div class="views" role="group" aria-label="View">
+          <button id="mapBtn" aria-pressed="true" aria-controls="map">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="2.4"/><circle cx="15" cy="4" r="2.4"/><circle cx="15" cy="16" r="2.4"/><path d="m6 9 7-4M6 11l7 4"/></svg>
+            Signal map
+          </button>
+          <button id="logBtn" aria-pressed="false" aria-controls="ledger">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h11M7 10h11M7 16h11M2 4h1M2 10h1M2 16h1"/></svg>
+            Event log <span id="count"></span>
+          </button>
+        </div>
+        <div class="filters" id="filters">
+          <label><span>Links</span><select id="mode">
+            <option value="all">All types</option><option value="dependencies">Dependencies only</option>
+          </select></label>
+          <label><span>Min. score</span><select id="limit">
+            <option value="0">Any</option><option>65</option><option>80</option><option>90</option>
+          </select></label>
+        </div>
+        <div class="filters" id="logFilters" hidden>
+          <label>Show<select id="filter"><option value="all">All updates</option><option value="current">Current</option><option value="superseded">Superseded</option><option value="stale">Stale</option></select></label>
+          <a id="download" href="./case.json" download="north-pier.json">Full case ↓</a>
+        </div>
+      </div>
+      <div class="alert" id="alert">
+        <div class="message">
+          <span id="alertIcon" aria-hidden="true">!</span>
+          <div role="status"><strong id="status"></strong> <span id="reason"></span></div>
+        </div>
+        <button id="test" aria-expanded="false" aria-controls="sandbox">Test estimates <span>+</span></button>
+      </div>
+      <div id="sandbox" hidden>
+        <div><strong>What if these estimates changed?</strong><p>Only this check changes. The map and event log keep their recorded values.</p></div>
+        <div class="sliders">
+          <label for="day">24h</label><input id="day" type="range" min="0" max="100"><output for="day"></output>
+          <label for="two">48h</label><input id="two" type="range" min="0" max="100"><output for="two"></output>
+        </div>
+        <div><p id="sim" role="status"></p><button id="reset">Reset to checkpoint</button></div>
+      </div>
+      <div id="map">
+        <div class="field">
+          <div class="scene" id="scene" role="group" aria-label="Select a signal to inspect">
+            <svg id="paths" width="100%" height="100%" aria-hidden="true"></svg>
+          </div>
+          <div id="legend"><span class="selected">Selected route</span><span>Dependency</span><span class="timing">Timing</span><span class="subset">Subset</span></div>
+        </div>
+        <aside id="detail" aria-label="Signal details">
+          <div aria-live="polite">
+            <p class="micro">Selected signal</p>
+            <h2><span id="title"></span><span id="prob"></span></h2>
+            <p id="meaning"></p>
+            <p id="byline"></p>
+            <p id="note"></p>
+          </div>
+          <div class="tracehead">
+            <h3>Route from high winds</h3>
+            <div id="pager">
+              <button id="previous" aria-label="Previous route">‹</button><span id="page"></span>
+              <button id="next" aria-label="Next route">›</button>
+            </div>
+          </div>
+          <div id="trace" aria-live="polite"></div>
+        </aside>
+      </div>
+      <div id="ledger" hidden>
+        <p id="logIntro"></p>
+        <table>
+          <thead><tr><th>Seq.</th><th>Received</th><th>Observed</th><th>Signal</th><th>Estimate</th><th>Source &amp; evidence</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" hidden>No matching updates at this checkpoint.</p>
+      </div>
+    </section>
+    <p id="guide"></p>
+  </div>
+  <section id="method">
+    <p class="eyebrow">Reading the evidence</p>
+    <h2>What does the map check?</h2>
+    <div class="cols">
+      <div><h3>One shipment, one deadline</h3><p>A shipment that’s at least 48 hours late is also at least 24 hours late. The longer delay can never be more likely for the same shipment, deadline and information. A mismatch calls for checking the sources.</p></div>
+      <div><h3>Arrival order can mislead</h3><p>Open the event log to compare when a report was observed and received. Older observations stay visible even if they arrive too late to replace the current estimate. A correction adds a new record.</p></div>
+      <div><h3>Routes are hypotheses</h3><p>The map follows dependencies and optional timing links. Each route ranks by its lowest link score. These scores are illustrative, on a 0–100 scale. Subset checks stay active across filters and never propagate a forecast.</p></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <p>All names, events, links and estimates in the case are fictional.</p>
+  <a href="https://danieldemissie.com/">Daniel Demissie ↗</a>
+</footer>
+</body>
+</html>

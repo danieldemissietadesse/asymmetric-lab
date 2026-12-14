@@ -1,0 +1,276 @@
+{
+  "id": "np-204",
+  "origin": "wind",
+  "checkpoints": [
+    7,
+    8,
+    9,
+    10
+  ],
+  "nodes": [
+    {
+      "id": "wind",
+      "title": "High winds",
+      "description": "Gusts exceed 50 km/h during the unloading window.",
+      "column": 0,
+      "row": 1,
+      "parent_node_id": null
+    },
+    {
+      "id": "berth",
+      "title": "Berth delay",
+      "description": "The vessel reaches its berth at least two hours late.",
+      "column": 1,
+      "row": 0,
+      "parent_node_id": null
+    },
+    {
+      "id": "crane",
+      "title": "Crane stop",
+      "description": "The terminal pauses lifting for at least 30 minutes.",
+      "column": 1,
+      "row": 2,
+      "parent_node_id": null
+    },
+    {
+      "id": "day",
+      "title": "24h delay",
+      "description": "Shipment NP-204 reaches the plant at least 24 hours after its promised arrival.",
+      "column": 2,
+      "row": 0,
+      "parent_node_id": null
+    },
+    {
+      "id": "rail",
+      "title": "Missed train",
+      "description": "The shipment misses the final train from the terminal today.",
+      "column": 2,
+      "row": 2,
+      "parent_node_id": null
+    },
+    {
+      "id": "two",
+      "title": "48h delay",
+      "description": "The same shipment arrives at least 48 hours late. Every such delay also counts as a 24-hour delay.",
+      "column": 3,
+      "row": 0,
+      "parent_node_id": "day"
+    },
+    {
+      "id": "line",
+      "title": "Line stoppage",
+      "description": "The plant runs out of motor housings before NP-204 arrives.",
+      "column": 3,
+      "row": 2,
+      "parent_node_id": null
+    }
+  ],
+  "edges": [
+    {
+      "id": "wind-berth",
+      "from_node_id": "wind",
+      "to_node_id": "berth",
+      "link_type": "dependency",
+      "composite_strength": 92,
+      "rationale": "A tug may postpone docking until gusts ease."
+    },
+    {
+      "id": "wind-crane",
+      "from_node_id": "wind",
+      "to_node_id": "crane",
+      "link_type": "dependency",
+      "composite_strength": 77,
+      "rationale": "A gust can push crane operation past its wind limit."
+    },
+    {
+      "id": "berth-day",
+      "from_node_id": "berth",
+      "to_node_id": "day",
+      "link_type": "dependency",
+      "composite_strength": 86,
+      "rationale": "A late berth can push unloading past the last delivery slot."
+    },
+    {
+      "id": "crane-day",
+      "from_node_id": "crane",
+      "to_node_id": "day",
+      "link_type": "timing",
+      "composite_strength": 63,
+      "rationale": "Lift interruptions appear before late handoffs in this scenario."
+    },
+    {
+      "id": "crane-rail",
+      "from_node_id": "crane",
+      "to_node_id": "rail",
+      "link_type": "dependency",
+      "composite_strength": 75,
+      "rationale": "The train can leave before the containers reach the siding."
+    },
+    {
+      "id": "day-two",
+      "from_node_id": "day",
+      "to_node_id": "two",
+      "link_type": "subset",
+      "composite_strength": null,
+      "rationale": "A 48-hour delay is a subset of a 24-hour delay for the same shipment and deadline."
+    },
+    {
+      "id": "day-line",
+      "from_node_id": "day",
+      "to_node_id": "line",
+      "link_type": "dependency",
+      "composite_strength": 72,
+      "rationale": "A day of delay can consume the assembly line’s stock buffer."
+    },
+    {
+      "id": "rail-line",
+      "from_node_id": "rail",
+      "to_node_id": "line",
+      "link_type": "timing",
+      "composite_strength": 58,
+      "rationale": "A missed train can give early warning of a parts shortage."
+    }
+  ],
+  "events": [
+    {
+      "id": "update-1",
+      "timestamp": "2026-06-18T08:00:00Z",
+      "event_type": "estimate",
+      "entity_id": "wind",
+      "payload": {
+        "observed_at": "2026-06-18T08:00:00Z",
+        "probability": 72,
+        "source": "Weather desk",
+        "note": "A gust front is approaching the outer channel."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-2",
+      "timestamp": "2026-06-18T08:01:00Z",
+      "event_type": "estimate",
+      "entity_id": "berth",
+      "payload": {
+        "observed_at": "2026-06-18T08:01:00Z",
+        "probability": 64,
+        "source": "Dock planner",
+        "note": "Only one sheltered berth is available."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-3",
+      "timestamp": "2026-06-18T08:02:00Z",
+      "event_type": "estimate",
+      "entity_id": "crane",
+      "payload": {
+        "observed_at": "2026-06-18T08:02:00Z",
+        "probability": 42,
+        "source": "Lift supervisor",
+        "note": "The exposed crane may reach its wind limit."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-4",
+      "timestamp": "2026-06-18T08:03:00Z",
+      "event_type": "estimate",
+      "entity_id": "day",
+      "payload": {
+        "observed_at": "2026-06-18T08:03:00Z",
+        "probability": 55,
+        "source": "Dispatch desk",
+        "note": "A backup truck is available for the evening handoff."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-5",
+      "timestamp": "2026-06-18T08:04:00Z",
+      "event_type": "estimate",
+      "entity_id": "rail",
+      "payload": {
+        "observed_at": "2026-06-18T08:04:00Z",
+        "probability": 44,
+        "source": "Rail planner",
+        "note": "The cut-off for loading is approaching."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-6",
+      "timestamp": "2026-06-18T08:05:00Z",
+      "event_type": "estimate",
+      "entity_id": "two",
+      "payload": {
+        "observed_at": "2026-06-18T08:05:00Z",
+        "probability": 24,
+        "source": "Carrier desk",
+        "note": "The next departure still has a reserved slot."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-7",
+      "timestamp": "2026-06-18T08:06:00Z",
+      "event_type": "estimate",
+      "entity_id": "line",
+      "payload": {
+        "observed_at": "2026-06-18T08:06:00Z",
+        "probability": 32,
+        "source": "Plant scheduler",
+        "note": "The line has one day of safety stock."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-8",
+      "timestamp": "2026-06-18T08:12:00Z",
+      "event_type": "estimate",
+      "entity_id": "two",
+      "payload": {
+        "observed_at": "2026-06-18T08:12:00Z",
+        "probability": 68,
+        "source": "Carrier desk",
+        "note": "A revised estimate includes bookings for a second vessel. Check its scope."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-9",
+      "timestamp": "2026-06-18T08:15:00Z",
+      "event_type": "estimate",
+      "entity_id": "day",
+      "payload": {
+        "observed_at": "2026-06-18T07:58:00Z",
+        "probability": 74,
+        "source": "Dispatch desk",
+        "note": "An older estimate arrives after a radio outage. It predates the backup truck."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-10",
+      "timestamp": "2026-06-18T08:20:00Z",
+      "event_type": "correction",
+      "entity_id": "two",
+      "payload": {
+        "observed_at": "2026-06-18T08:20:00Z",
+        "probability": 31,
+        "source": "Carrier desk",
+        "note": "A corrected estimate covers only NP-204 and its original deadline."
+      },
+      "causation_id": "update-8",
+      "correlation_id": "np-204"
+    }
+  ]
+}

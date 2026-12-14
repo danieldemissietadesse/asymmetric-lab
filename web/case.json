@@ -1,0 +1,719 @@
+{
+  "id": "np-204",
+  "origin": "wind",
+  "synthetic": true,
+  "nodes": [
+    {
+      "id": "wind",
+      "title": "High winds",
+      "description": "Gusts exceed 50 km/h during the unloading window.",
+      "parent_node_id": null,
+      "column": 0,
+      "row": 1
+    },
+    {
+      "id": "berth",
+      "title": "Berth delay",
+      "description": "The vessel reaches its berth at least two hours late.",
+      "parent_node_id": null,
+      "column": 1,
+      "row": 0
+    },
+    {
+      "id": "crane",
+      "title": "Crane stop",
+      "description": "The terminal pauses lifting for at least 30 minutes.",
+      "parent_node_id": null,
+      "column": 1,
+      "row": 2
+    },
+    {
+      "id": "day",
+      "title": "24h delay",
+      "description": "Shipment NP-204 reaches the plant at least 24 hours after its promised arrival.",
+      "parent_node_id": null,
+      "column": 2,
+      "row": 0
+    },
+    {
+      "id": "rail",
+      "title": "Missed train",
+      "description": "The shipment misses the final train from the terminal today.",
+      "parent_node_id": null,
+      "column": 2,
+      "row": 2
+    },
+    {
+      "id": "two",
+      "title": "48h delay",
+      "description": "The same shipment arrives at least 48 hours late. Every such delay also counts as a 24-hour delay.",
+      "parent_node_id": "day",
+      "column": 3,
+      "row": 0
+    },
+    {
+      "id": "line",
+      "title": "Line stoppage",
+      "description": "The plant runs out of motor housings before NP-204 arrives.",
+      "parent_node_id": null,
+      "column": 3,
+      "row": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "wind-berth",
+      "from_node_id": "wind",
+      "to_node_id": "berth",
+      "link_type": "dependency",
+      "rationale": "A tug may postpone docking until gusts ease.",
+      "composite_strength": 92
+    },
+    {
+      "id": "wind-crane",
+      "from_node_id": "wind",
+      "to_node_id": "crane",
+      "link_type": "dependency",
+      "rationale": "A gust can push crane operation past its wind limit.",
+      "composite_strength": 77
+    },
+    {
+      "id": "berth-day",
+      "from_node_id": "berth",
+      "to_node_id": "day",
+      "link_type": "dependency",
+      "rationale": "A late berth can push unloading past the last delivery slot.",
+      "composite_strength": 86
+    },
+    {
+      "id": "crane-day",
+      "from_node_id": "crane",
+      "to_node_id": "day",
+      "link_type": "timing",
+      "rationale": "Lift interruptions appear before late handoffs in this scenario.",
+      "composite_strength": 63
+    },
+    {
+      "id": "crane-rail",
+      "from_node_id": "crane",
+      "to_node_id": "rail",
+      "link_type": "dependency",
+      "rationale": "The train can leave before the containers reach the siding.",
+      "composite_strength": 75
+    },
+    {
+      "id": "day-two",
+      "from_node_id": "day",
+      "to_node_id": "two",
+      "link_type": "subset",
+      "rationale": "A 48-hour delay is a subset of a 24-hour delay for the same shipment and deadline.",
+      "composite_strength": null
+    },
+    {
+      "id": "day-line",
+      "from_node_id": "day",
+      "to_node_id": "line",
+      "link_type": "dependency",
+      "rationale": "A day of delay can consume the assembly line’s stock buffer.",
+      "composite_strength": 72
+    },
+    {
+      "id": "rail-line",
+      "from_node_id": "rail",
+      "to_node_id": "line",
+      "link_type": "timing",
+      "rationale": "A missed train can give early warning of a parts shortage.",
+      "composite_strength": 58
+    }
+  ],
+  "events": [
+    {
+      "id": "update-1",
+      "sequence_number": 1,
+      "timestamp": "2026-06-18T08:00:00Z",
+      "event_type": "estimate",
+      "entity_id": "wind",
+      "payload": {
+        "observed_at": "2026-06-18T08:00:00Z",
+        "probability": 72,
+        "source": "Weather desk",
+        "note": "A gust front is approaching the outer channel."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-2",
+      "sequence_number": 2,
+      "timestamp": "2026-06-18T08:01:00Z",
+      "event_type": "estimate",
+      "entity_id": "berth",
+      "payload": {
+        "observed_at": "2026-06-18T08:01:00Z",
+        "probability": 64,
+        "source": "Dock planner",
+        "note": "Only one sheltered berth is available."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-3",
+      "sequence_number": 3,
+      "timestamp": "2026-06-18T08:02:00Z",
+      "event_type": "estimate",
+      "entity_id": "crane",
+      "payload": {
+        "observed_at": "2026-06-18T08:02:00Z",
+        "probability": 42,
+        "source": "Lift supervisor",
+        "note": "The exposed crane may reach its wind limit."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-4",
+      "sequence_number": 4,
+      "timestamp": "2026-06-18T08:03:00Z",
+      "event_type": "estimate",
+      "entity_id": "day",
+      "payload": {
+        "observed_at": "2026-06-18T08:03:00Z",
+        "probability": 55,
+        "source": "Dispatch desk",
+        "note": "A backup truck is available for the evening handoff."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-5",
+      "sequence_number": 5,
+      "timestamp": "2026-06-18T08:04:00Z",
+      "event_type": "estimate",
+      "entity_id": "rail",
+      "payload": {
+        "observed_at": "2026-06-18T08:04:00Z",
+        "probability": 44,
+        "source": "Rail planner",
+        "note": "The cut-off for loading is approaching."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-6",
+      "sequence_number": 6,
+      "timestamp": "2026-06-18T08:05:00Z",
+      "event_type": "estimate",
+      "entity_id": "two",
+      "payload": {
+        "observed_at": "2026-06-18T08:05:00Z",
+        "probability": 24,
+        "source": "Carrier desk",
+        "note": "The next departure still has a reserved slot."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-7",
+      "sequence_number": 7,
+      "timestamp": "2026-06-18T08:06:00Z",
+      "event_type": "estimate",
+      "entity_id": "line",
+      "payload": {
+        "observed_at": "2026-06-18T08:06:00Z",
+        "probability": 32,
+        "source": "Plant scheduler",
+        "note": "The line has one day of safety stock."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-8",
+      "sequence_number": 8,
+      "timestamp": "2026-06-18T08:12:00Z",
+      "event_type": "estimate",
+      "entity_id": "two",
+      "payload": {
+        "observed_at": "2026-06-18T08:12:00Z",
+        "probability": 68,
+        "source": "Carrier desk",
+        "note": "A revised estimate includes bookings for a second vessel. Check its scope."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-9",
+      "sequence_number": 9,
+      "timestamp": "2026-06-18T08:15:00Z",
+      "event_type": "estimate",
+      "entity_id": "day",
+      "payload": {
+        "observed_at": "2026-06-18T07:58:00Z",
+        "probability": 74,
+        "source": "Dispatch desk",
+        "note": "An older estimate arrives after a radio outage. It predates the backup truck."
+      },
+      "causation_id": null,
+      "correlation_id": "np-204"
+    },
+    {
+      "id": "update-10",
+      "sequence_number": 10,
+      "timestamp": "2026-06-18T08:20:00Z",
+      "event_type": "correction",
+      "entity_id": "two",
+      "payload": {
+        "observed_at": "2026-06-18T08:20:00Z",
+        "probability": 31,
+        "source": "Carrier desk",
+        "note": "A corrected estimate covers only NP-204 and its original deadline."
+      },
+      "causation_id": "update-8",
+      "correlation_id": "np-204"
+    }
+  ],
+  "snapshots": [
+    {
+      "sequence": 7,
+      "latest": {
+        "wind": 1,
+        "berth": 2,
+        "crane": 3,
+        "day": 4,
+        "rail": 5,
+        "two": 6,
+        "line": 7
+      },
+      "stale": [],
+      "violations": []
+    },
+    {
+      "sequence": 8,
+      "latest": {
+        "wind": 1,
+        "berth": 2,
+        "crane": 3,
+        "day": 4,
+        "rail": 5,
+        "two": 8,
+        "line": 7
+      },
+      "stale": [],
+      "violations": [
+        {
+          "parent": "day",
+          "child": "two",
+          "points": 13
+        }
+      ]
+    },
+    {
+      "sequence": 9,
+      "latest": {
+        "wind": 1,
+        "berth": 2,
+        "crane": 3,
+        "day": 4,
+        "rail": 5,
+        "two": 8,
+        "line": 7
+      },
+      "stale": [
+        9
+      ],
+      "violations": [
+        {
+          "parent": "day",
+          "child": "two",
+          "points": 13
+        }
+      ]
+    },
+    {
+      "sequence": 10,
+      "latest": {
+        "wind": 1,
+        "berth": 2,
+        "crane": 3,
+        "day": 4,
+        "rail": 5,
+        "two": 10,
+        "line": 7
+      },
+      "stale": [
+        9
+      ],
+      "violations": []
+    }
+  ],
+  "routes": {
+    "all": {
+      "0": {
+        "berth": [
+          {
+            "path": [
+              "wind",
+              "berth"
+            ],
+            "minimum": 92
+          }
+        ],
+        "crane": [
+          {
+            "path": [
+              "wind",
+              "crane"
+            ],
+            "minimum": 77
+          }
+        ],
+        "day": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day"
+            ],
+            "minimum": 86
+          },
+          {
+            "path": [
+              "wind",
+              "crane",
+              "day"
+            ],
+            "minimum": 63
+          }
+        ],
+        "line": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day",
+              "line"
+            ],
+            "minimum": 72
+          },
+          {
+            "path": [
+              "wind",
+              "crane",
+              "day",
+              "line"
+            ],
+            "minimum": 63
+          },
+          {
+            "path": [
+              "wind",
+              "crane",
+              "rail",
+              "line"
+            ],
+            "minimum": 58
+          }
+        ],
+        "rail": [
+          {
+            "path": [
+              "wind",
+              "crane",
+              "rail"
+            ],
+            "minimum": 75
+          }
+        ],
+        "wind": [
+          {
+            "path": [
+              "wind"
+            ],
+            "minimum": 100
+          }
+        ]
+      },
+      "65": {
+        "berth": [
+          {
+            "path": [
+              "wind",
+              "berth"
+            ],
+            "minimum": 92
+          }
+        ],
+        "crane": [
+          {
+            "path": [
+              "wind",
+              "crane"
+            ],
+            "minimum": 77
+          }
+        ],
+        "day": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day"
+            ],
+            "minimum": 86
+          }
+        ],
+        "line": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day",
+              "line"
+            ],
+            "minimum": 72
+          }
+        ],
+        "rail": [
+          {
+            "path": [
+              "wind",
+              "crane",
+              "rail"
+            ],
+            "minimum": 75
+          }
+        ],
+        "wind": [
+          {
+            "path": [
+              "wind"
+            ],
+            "minimum": 100
+          }
+        ]
+      },
+      "80": {
+        "berth": [
+          {
+            "path": [
+              "wind",
+              "berth"
+            ],
+            "minimum": 92
+          }
+        ],
+        "day": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day"
+            ],
+            "minimum": 86
+          }
+        ],
+        "wind": [
+          {
+            "path": [
+              "wind"
+            ],
+            "minimum": 100
+          }
+        ]
+      },
+      "90": {
+        "berth": [
+          {
+            "path": [
+              "wind",
+              "berth"
+            ],
+            "minimum": 92
+          }
+        ],
+        "wind": [
+          {
+            "path": [
+              "wind"
+            ],
+            "minimum": 100
+          }
+        ]
+      }
+    },
+    "dependencies": {
+      "0": {
+        "berth": [
+          {
+            "path": [
+              "wind",
+              "berth"
+            ],
+            "minimum": 92
+          }
+        ],
+        "crane": [
+          {
+            "path": [
+              "wind",
+              "crane"
+            ],
+            "minimum": 77
+          }
+        ],
+        "day": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day"
+            ],
+            "minimum": 86
+          }
+        ],
+        "line": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day",
+              "line"
+            ],
+            "minimum": 72
+          }
+        ],
+        "rail": [
+          {
+            "path": [
+              "wind",
+              "crane",
+              "rail"
+            ],
+            "minimum": 75
+          }
+        ],
+        "wind": [
+          {
+            "path": [
+              "wind"
+            ],
+            "minimum": 100
+          }
+        ]
+      },
+      "65": {
+        "berth": [
+          {
+            "path": [
+              "wind",
+              "berth"
+            ],
+            "minimum": 92
+          }
+        ],
+        "crane": [
+          {
+            "path": [
+              "wind",
+              "crane"
+            ],
+            "minimum": 77
+          }
+        ],
+        "day": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day"
+            ],
+            "minimum": 86
+          }
+        ],
+        "line": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day",
+              "line"
+            ],
+            "minimum": 72
+          }
+        ],
+        "rail": [
+          {
+            "path": [
+              "wind",
+              "crane",
+              "rail"
+            ],
+            "minimum": 75
+          }
+        ],
+        "wind": [
+          {
+            "path": [
+              "wind"
+            ],
+            "minimum": 100
+          }
+        ]
+      },
+      "80": {
+        "berth": [
+          {
+            "path": [
+              "wind",
+              "berth"
+            ],
+            "minimum": 92
+          }
+        ],
+        "day": [
+          {
+            "path": [
+              "wind",
+              "berth",
+              "day"
+            ],
+            "minimum": 86
+          }
+        ],
+        "wind": [
+          {
+            "path": [
+              "wind"
+            ],
+            "minimum": 100
+          }
+        ]
+      },
+      "90": {
+        "berth": [
+          {
+            "path": [
+              "wind",
+              "berth"
+            ],
+            "minimum": 92
+          }
+        ],
+        "wind": [
+          {
+            "path": [
+              "wind"
+            ],
+            "minimum": 100
+          }
+        ]
+      }
+    }
+  }
+}
